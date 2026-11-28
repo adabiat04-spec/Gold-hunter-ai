@@ -1,0 +1,43 @@
+name: Telegram Delivery Test
+
+on:
+  push:
+    paths:
+      - ".github/workflows/telegram-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  send-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send test message to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+          import urllib.error
+
+          token = os.environ["TELEGRAM_BOT_TOKEN"]
+          chat_id = os.environ["TELEGRAM_CHAT_ID"]
+          url = f"https://api.telegram.org/bot{token}/sendMessage"
+          payload = json.dumps({
+              "chat_id": chat_id,
+              "text": "✅ تست Gold Hunter AI موفق بود. اتصال تلگرام برقرار است و هشدارها به همین چت ارسال می‌شوند."
+          }).encode()
+          request = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+          try:
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  result = json.loads(response.read().decode())
+                  if not result.get("ok"):
+                      raise RuntimeError(result)
+                  print("Telegram test message sent successfully.")
+          except urllib.error.HTTPError as error:
+              detail = error.read().decode(errors="replace")
+              raise RuntimeError(f"Telegram API returned HTTP {error.code}: {detail}")
+          PY
