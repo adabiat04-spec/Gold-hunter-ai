@@ -1,8 +1,4 @@
 {
-  "last_candle": "2026-12-16 01:00:00-05:00",
-  "pending": {
-    "direction": "SELL",
-    "invalidation": 3714.5,
-    "created": "2026-12-15 23:00:00-05:00"
-  }
+  "last_candle": "2026-12-16 02:00:00-05:00",
+  "pending": null
 }
